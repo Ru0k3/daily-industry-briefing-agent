@@ -4,6 +4,10 @@ A provider-neutral skill and reference service for designing, testing, deploying
 
 > The included service is a small, tested reference implementation. It now includes API-key authentication, tenant-scoped rate limiting, Redis-backed state, and Prometheus metrics, but production deployments still need provider-specific tool authorization, approval workflows, backups, secret rotation, alerting, and incident recovery before exposure to untrusted users.
 
+## Related repositories
+
+This application originated from the reusable patterns and reference implementation in [`provider-neutral-agent-launch`](https://github.com/Ru0k3/provider-neutral-agent-launch). The repositories remain separate: the launch repository is the reusable framework, while this repository is the daily briefing application.
+
 ## How the skill behaves
 
 This repository contains two related layers. `provider-neutral-agent-launch/SKILL.md` is the reusable, language-agnostic skill. It starts with an interview: the agent asks about the job, users, inputs, success criteria, tools, privacy, volume, latency, and whether the work is interactive or recurring. It then scopes a v0, compares providers and runtime patterns, selects hosting and storage separately, builds an evaluation and deployment kit, and closes with a primitives recap and next action. The Python/FastAPI service under `examples/` is only one executable reference implementation of that neutral contract; a TypeScript or another-language adapter can follow the same skill.
