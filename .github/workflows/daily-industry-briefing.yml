@@ -23,17 +23,34 @@ jobs:
       LOOKBACK_HOURS: 24
       MAX_ARTICLES_PER_FEED: 12
     steps:
+      - name: Check required secrets
+        id: secrets
+        run: |
+          missing=""
+          for name in LLM_API_KEY GMAIL_FROM GMAIL_TO GMAIL_APP_PASSWORD; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "Skipping briefing, missing secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
       - uses: actions/setup-python@v5
+        if: steps.secrets.outputs.ready == 'true'
         with:
           python-version: '3.12'
           cache: pip
       - name: Install dependencies
+        if: steps.secrets.outputs.ready == 'true'
         run: python -m pip install -r requirements-industry-briefing.txt
       - name: Generate and email briefing
+        if: steps.secrets.outputs.ready == 'true'
         run: python industry_briefing.py
       - name: Upload PDF artifact
-        if: always()
+        if: always() && steps.secrets.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: daily-industry-briefing-${{ github.run_id }}
